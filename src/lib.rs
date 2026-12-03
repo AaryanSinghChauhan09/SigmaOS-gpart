@@ -1,7 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SigmaOS-gpart - Partition Table Editor component
 // gpart-style partition table manipulation for SigmaOS,
-// inspired by Arch's gptfdisk/parted-style partitioning tools.
+// SigmaOS-native component's gptfdisk/parted-style partitioning tools.
 
 use std::fmt;
 use std::path::PathBuf;
