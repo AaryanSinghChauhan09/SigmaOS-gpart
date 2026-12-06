@@ -3,6 +3,8 @@
 // gpart-style partition table manipulation for SigmaOS,
 // SigmaOS-native component's gptfdisk/parted-style partitioning tools.
 
+pub mod disk;
+
 use std::fmt;
 use std::path::PathBuf;
 
@@ -189,7 +191,7 @@ impl PartitionTable {
     pub fn standard_layout(&mut self) {
         let disk_gb = self.total_bytes / (1024 * 1024 * 1024);
         let mut lba = match self.table_type {
-            TableType::Gpt => 34, // GPT header + entries
+            TableType::Gpt => 34,   // GPT header + entries
             TableType::Mbr => 2048, // 1MiB alignment
         };
         let alignment = 2048u64; // 1MiB
@@ -214,7 +216,10 @@ impl PartitionTable {
         } else {
             2 * 1024 * 1024 * 1024 / self.sector_size
         };
-        let home_size = self.total_sectors.saturating_sub(lba).saturating_sub(swap_size);
+        let home_size = self
+            .total_sectors
+            .saturating_sub(lba)
+            .saturating_sub(swap_size);
         if home_size > alignment {
             self.add_partition(FsType::GptLinuxHome, lba, home_size, "home", false);
             lba = self.partitions.last().map(|p| p.end_lba + 1).unwrap_or(lba);
@@ -227,10 +232,17 @@ impl PartitionTable {
         }
     }
 
-    fn add_partition(&mut self, fs_type: FsType, start_lba: u64, size_sectors: u64, name: &str, bootable: bool) {
+    fn add_partition(
+        &mut self,
+        fs_type: FsType,
+        start_lba: u64,
+        size_sectors: u64,
+        name: &str,
+        bootable: bool,
+    ) {
         // Align start
         let align = 2048u64;
-        let aligned_start = (start_lba + align - 1) / align * align;
+        let aligned_start = start_lba.div_ceil(align) * align;
         let aligned_end = aligned_start + size_sectors;
         if aligned_end > self.total_sectors {
             return; // doesn't fit
@@ -325,14 +337,27 @@ pub struct PartitionManager {
 
 impl PartitionManager {
     pub fn new(table: PartitionTable) -> Self {
-        Self { table, modified: false }
+        Self {
+            table,
+            modified: false,
+        }
     }
 
-    pub fn table(&self) -> &PartitionTable { &self.table }
-    pub fn is_modified(&self) -> bool { self.modified }
+    pub fn table(&self) -> &PartitionTable {
+        &self.table
+    }
+    pub fn is_modified(&self) -> bool {
+        self.modified
+    }
 
     /// Create a new partition
-    pub fn create(&mut self, fs_type: FsType, start_lba: u64, size_sectors: u64, name: &str) -> Result<u8, PartitionError> {
+    pub fn create(
+        &mut self,
+        fs_type: FsType,
+        start_lba: u64,
+        size_sectors: u64,
+        name: &str,
+    ) -> Result<u8, PartitionError> {
         let new_part = Partition {
             number: (self.table.partitions.len() + 1) as u8,
             start_lba,
@@ -367,7 +392,10 @@ impl PartitionManager {
 
     /// Delete a partition by number
     pub fn delete(&mut self, number: u8) -> Result<(), PartitionError> {
-        let idx = self.table.partitions.iter()
+        let idx = self
+            .table
+            .partitions
+            .iter()
             .position(|p| p.number == number)
             .ok_or(PartitionError::PartitionNotFound(number))?;
         self.table.partitions.remove(idx);
@@ -381,7 +409,10 @@ impl PartitionManager {
 
     /// Resize a partition
     pub fn resize(&mut self, number: u8, new_size_sectors: u64) -> Result<(), PartitionError> {
-        let idx = self.table.partitions.iter()
+        let idx = self
+            .table
+            .partitions
+            .iter()
             .position(|p| p.number == number)
             .ok_or(PartitionError::PartitionNotFound(number))?;
         let start = self.table.partitions[idx].start_lba;
@@ -404,7 +435,10 @@ impl PartitionManager {
 
     /// Set filesystem type
     pub fn set_fs_type(&mut self, number: u8, fs_type: FsType) -> Result<(), PartitionError> {
-        let part = self.table.partitions.iter_mut()
+        let part = self
+            .table
+            .partitions
+            .iter_mut()
             .find(|p| p.number == number)
             .ok_or(PartitionError::PartitionNotFound(number))?;
         part.fs_type = fs_type;
@@ -414,7 +448,10 @@ impl PartitionManager {
 
     /// Set bootable flag
     pub fn set_bootable(&mut self, number: u8, bootable: bool) -> Result<(), PartitionError> {
-        let part = self.table.partitions.iter_mut()
+        let part = self
+            .table
+            .partitions
+            .iter_mut()
             .find(|p| p.number == number)
             .ok_or(PartitionError::PartitionNotFound(number))?;
         part.bootable = bootable;
@@ -446,21 +483,28 @@ impl PartitionManager {
 /// Format partition table for display (fdisk -l style)
 pub fn print_table(table: &PartitionTable) -> String {
     let mut out = String::new();
-    out.push_str(&format!("Disk: {} bytes, {} sectors\n", table.total_bytes, table.total_sectors));
+    out.push_str(&format!(
+        "Disk: {} bytes, {} sectors\n",
+        table.total_bytes, table.total_sectors
+    ));
     out.push_str(&format!("Table type: {}\n", table.table_type.as_str()));
     out.push_str(&format!("Sector size: {} bytes\n\n", table.sector_size));
-    out.push_str(&format!("{:>4} {:>12} {:>12} {:>10} {:>8} {:>8} {}\n",
-        "Num", "Start (LBA)", "End (LBA)", "Sectors", "Size", "Type", "Name"));
-    out.push_str(&"---- ------------ ------------ ---------- -------- -------- ----\n");
+    out.push_str(&format!(
+        "{:>4} {:>12} {:>12} {:>10} {:>8} {:>8} {}\n",
+        "Num", "Start (LBA)", "End (LBA)", "Sectors", "Size", "Type", "Name"
+    ));
+    out.push_str("---- ------------ ------------ ---------- -------- -------- ----\n");
     for p in &table.partitions {
-        out.push_str(&format!("{:>4} {:>12} {:>12} {:>10} {:>8} {:>8} {}\n",
+        out.push_str(&format!(
+            "{:>4} {:>12} {:>12} {:>10} {:>8} {:>8} {}\n",
             p.number,
             p.start_lba,
             p.end_lba,
             p.sectors(),
             p.size_human(table.sector_size),
             p.fs_type.name(),
-            p.name));
+            p.name
+        ));
     }
     out
 }
@@ -484,7 +528,9 @@ impl fmt::Display for PartitionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::TooManyPartitions => write!(f, "too many partitions (max 128)"),
-            Self::TooManyPrimaryPartitions => write!(f, "too many primary partitions (max 4 for MBR)"),
+            Self::TooManyPrimaryPartitions => {
+                write!(f, "too many primary partitions (max 4 for MBR)")
+            }
             Self::OverlappingPartitions => write!(f, "overlapping partitions"),
             Self::PartitionNotFound(n) => write!(f, "partition not found: {}", n),
             Self::PartitionExceedsDisk(n) => write!(f, "partition {} exceeds disk size", n),
@@ -503,7 +549,11 @@ fn format_size(bytes: u64) -> String {
         size /= 1024.0;
         unit += 1;
     }
-    if unit == 0 { format!("{} B", bytes) } else { format!("{:.1} {}", size, UNITS[unit]) }
+    if unit == 0 {
+        format!("{} B", bytes)
+    } else {
+        format!("{:.1} {}", size, UNITS[unit])
+    }
 }
 
 // ============================================================================

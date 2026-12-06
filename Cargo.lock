@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "gpart"
 version = "0.1.0"
+dependencies = [
+ "sigmaos_parted",
+]
+
+[[package]]
+name = "sigmaos_parted"
+version = "0.1.0"
