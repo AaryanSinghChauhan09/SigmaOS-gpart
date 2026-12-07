@@ -1,8 +1,9 @@
 //! SigmaOS-gpart — partition table editor for disk images.
 //!
-//! Commands (all operate on MBR images; GPT is model-only for now):
+//! Commands (MBR and GPT images; the table type is auto-detected on
+//! read and set by `mklabel`):
 //!   print <image>                    Show the partition table
-//!   mklabel mbr <image>              Write a fresh empty MBR
+//!   mklabel mbr|gpt <image>          Write a fresh empty table
 //!   mkpart <image> <start> <sectors> <fstype> [name]
 //!   rm <image> <number>
 //!   resize <image> <number> <sectors>
@@ -29,7 +30,7 @@ fn usage() -> ! {
         "usage: sigmaos-gpart <command> [args]\n\
          commands:\n\
          \x20 print <image>\n\
-         \x20 mklabel mbr <image>\n\
+         \x20 mklabel mbr|gpt <image>\n\
          \x20 mkpart <image> <start> <sectors> <fstype> [name]\n\
          \x20 rm <image> <number>\n\
          \x20 resize <image> <number> <sectors>\n\
@@ -49,11 +50,11 @@ fn fstype(s: &str) -> Result<FsType, ExitCode> {
 }
 
 fn load(path: &std::path::Path) -> Result<PartitionManager, ExitCode> {
-    disk::read_mbr(path).map_err(fail)
+    disk::read_disk(path).map_err(fail)
 }
 
 fn save(path: &std::path::Path, mgr: &PartitionManager) -> Result<(), ExitCode> {
-    disk::write_mbr(path, mgr).map_err(fail)
+    disk::write_disk(path, mgr).map_err(fail)
 }
 
 fn main() -> ExitCode {
@@ -76,21 +77,30 @@ fn main() -> ExitCode {
             }
         }
         "mklabel" => {
-            if args.len() != 3 || args[1] != "mbr" {
+            if args.len() != 3 || (args[1] != "mbr" && args[1] != "gpt") {
                 usage();
             }
+            let table_type = if args[1] == "gpt" {
+                TableType::Gpt
+            } else {
+                TableType::Mbr
+            };
             let image = PathBuf::from(&args[2]);
             let size = match std::fs::metadata(&image) {
                 Ok(m) => m.len(),
                 Err(e) => return fail(format!("cannot stat {}: {e}", image.display())),
             };
-            let mut pt = gpart::PartitionTable::new(TableType::Mbr, size);
+            let mut pt = gpart::PartitionTable::new(table_type, size);
             pt.sector_size = 512;
             pt.total_sectors = size / 512;
             let mgr = PartitionManager::new(pt);
             match save(&image, &mgr) {
                 Ok(()) => {
-                    println!("wrote empty MBR to {}", image.display());
+                    println!(
+                        "wrote empty {} to {}",
+                        args[1].to_uppercase(),
+                        image.display()
+                    );
                     ExitCode::SUCCESS
                 }
                 Err(c) => c,

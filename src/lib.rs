@@ -100,6 +100,13 @@ impl FsType {
             Self::LinuxRaid => "linux-raid",
             Self::Xfs => "xfs",
             Self::Btrfs => "btrfs",
+            Self::GptEfiSystem => "efi-system",
+            Self::GptBiosBoot => "bios-boot",
+            Self::GptLinuxRoot => "linux-root",
+            Self::GptLinuxHome => "linux-home",
+            Self::GptLinuxSwap => "linux-swap",
+            Self::GptLinuxLvm => "linux-lvm",
+            Self::GptLinuxRaid => "linux-raid",
             _ => "unknown",
         }
     }
