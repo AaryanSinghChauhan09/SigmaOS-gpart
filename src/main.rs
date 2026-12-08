@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-gpart — partition table editor for disk images.
 //!
 //! Commands (MBR and GPT images; the table type is auto-detected on
