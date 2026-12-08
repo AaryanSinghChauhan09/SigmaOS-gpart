@@ -6,7 +6,6 @@
 pub mod disk;
 
 use std::fmt;
-use std::path::PathBuf;
 
 // ============================================================================
 // PARTITION TABLE TYPES
@@ -327,15 +326,8 @@ impl PartitionTable {
 // PARTITION OPERATIONS
 // ============================================================================
 
-/// Result of a partition operation
-#[derive(Debug, Clone)]
-pub struct OperationResult {
-    pub success: bool,
-    pub message: String,
-    pub backup_path: Option<PathBuf>,
-}
-
-/// Partition manager — applies changes to a table
+/// Partition manager — in-memory partition table edits.
+/// Persist changes with [`crate::disk::write_disk`].
 pub struct PartitionManager {
     table: PartitionTable,
     /// Whether changes have been applied
@@ -464,22 +456,6 @@ impl PartitionManager {
         part.bootable = bootable;
         self.modified = true;
         Ok(())
-    }
-
-    /// Apply changes (write to disk — simulated)
-    pub fn apply(&self) -> OperationResult {
-        if self.table.validate().is_err() {
-            return OperationResult {
-                success: false,
-                message: "partition table validation failed".into(),
-                backup_path: None,
-            };
-        }
-        OperationResult {
-            success: true,
-            message: format!("{} partitions written", self.table.partitions.len()),
-            backup_path: Some(PathBuf::from("/tmp/gpt-backup.bin")),
-        }
     }
 }
 
