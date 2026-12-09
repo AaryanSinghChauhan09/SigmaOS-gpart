@@ -11,8 +11,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust crate — 3 source file(s), ~1193 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs: add AI-AGENT-STATUS.md (generated working/connection status + agent rules) (74 minutes ago)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** docs: refresh AI-AGENT-STATUS.md (generated status, connections, agent rules) (2 hours ago)
+- **Working tree:** clean
 
 ## Connection status
 
