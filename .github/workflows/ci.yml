@@ -16,7 +16,7 @@ permissions:
 jobs:
   build-and-test:
     name: Build & Test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -44,8 +44,5 @@ jobs:
 
       - name: Build
         run: cargo build --verbose
-
-      - name: Use GNU coreutils for differential tests
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends --allow-remove-essential coreutils-from-gnu
       - name: Test
         run: cargo test --verbose

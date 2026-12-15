@@ -20,7 +20,7 @@ env:
 jobs:
   test:
     name: build + test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -58,8 +58,5 @@ jobs:
 
       - name: Build
         run: cargo build --release
-
-      - name: Use GNU coreutils for differential tests
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends --allow-remove-essential coreutils-from-gnu
       - name: Test
         run: cargo test --all-targets
