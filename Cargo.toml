@@ -6,4 +6,4 @@ license = "GPL-3.0-or-later"
 description = "SigmaOS gpart component"
 
 [dependencies]
-sigmaos_parted = { path = "../SigmaOS-parted" }
+sigmaos_parted = { git = "https://github.com/AaryanSinghChauhan09/SigmaOS-parted.git", rev = "99f560e7ed438e8bf3fe2e69906d939654c96569" }

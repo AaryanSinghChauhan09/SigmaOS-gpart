@@ -12,3 +12,4 @@ dependencies = [
 [[package]]
 name = "sigmaos_parted"
 version = "0.1.0"
+source = "git+https://github.com/AaryanSinghChauhan09/SigmaOS-parted.git?rev=99f560e7ed438e8bf3fe2e69906d939654c96569#99f560e7ed438e8bf3fe2e69906d939654c96569"
