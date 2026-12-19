@@ -1,6 +1,6 @@
 ---
 name: sigmaos-gpart-maintenance
-description: Maintain SigmaOS-gpart (system): SigmaOS SigmaOS-gpart component
+description: "Maintain SigmaOS-gpart (system): SigmaOS SigmaOS-gpart component"
 ---
 
 # SigmaOS-gpart Maintenance & Parity Skill
