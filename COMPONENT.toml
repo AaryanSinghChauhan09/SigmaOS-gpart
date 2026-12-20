@@ -3,7 +3,7 @@ name = "SigmaOS-gpart"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "SigmaOS SigmaOS-gpart component"
+description = "On-disk MBR partition-table I/O for [`crate::PartitionTable`]"
 upstream = []
 
 [contract]
