@@ -1,6 +1,6 @@
 # SigmaOS-gpart
 
-SigmaOS SigmaOS-gpart component
+On-disk MBR partition-table I/O for [`crate::PartitionTable`].
 
 ## Overview
 
