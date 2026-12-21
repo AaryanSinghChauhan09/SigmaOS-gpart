@@ -4,7 +4,7 @@ On-disk MBR partition-table I/O for [`crate::PartitionTable`].
 
 ## Overview
 
-`SigmaOS-gpart` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-gpart` — On-disk MBR partition-table I/O for [`crate::PartitionTable`]. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
