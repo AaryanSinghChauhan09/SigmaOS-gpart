@@ -7,7 +7,7 @@ description = "On-disk MBR partition-table I/O for [`crate::PartitionTable`]"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["gpart", "sigmaos-gpart"]
 depends_on = []
 
 [maturity]
