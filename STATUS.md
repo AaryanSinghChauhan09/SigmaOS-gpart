@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS SigmaOS-gpart component
+- **Description:** On-disk MBR partition-table I/O for [`crate::PartitionTable`]
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-gpart` · Version `0.1.0` · Kind `component` · Category `Components`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
