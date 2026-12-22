@@ -4,7 +4,7 @@ On-disk MBR partition-table I/O for [`crate::PartitionTable`]
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `gpart`, `sigmaos-gpart`
 - **Maturity:** Implemented
 - **Language:** rust
 
