@@ -3,7 +3,7 @@ name = "gpart"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS gpart component"
+description = "On-disk MBR partition-table I/O for [`crate::PartitionTable`]"
 
 [dependencies]
 sigmaos_parted = { git = "https://github.com/AaryanSinghChauhan09/SigmaOS-parted.git", rev = "99f560e7ed438e8bf3fe2e69906d939654c96569" }
